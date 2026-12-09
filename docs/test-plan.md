@@ -1,0 +1,22 @@
+# Test plan
+
+## Objective and entry conditions
+
+Verify that staff can route a change request, document a production fix or enhancement, validate the fix, and record a release with evidence. Use synthetic records. For the tenant pass, use a dedicated development environment, confirmed test recipients, a test build of the regulatory application, two staff test accounts, and the setup steps in [Power Platform setup](power-platform.md).
+
+| Area | Exercise | Expected result | Evidence |
+| --- | --- | --- | --- |
+| Intake | Submit without a title, description, or program. Try to take Intake directly to Released. | The rule names the first missing requirement, and Intake cannot skip Triage. | Local Power Fx harness and Studio preview |
+| Triage and SLA | Review every impact/urgency pairing, including blank values. Route without an engineer or approver. | High/high is P1 (4 hours), high with another valid rating and medium/medium are P2 (24 hours), and valid remaining combinations are P3 (72 hours). Missing ratings give Unrated. The approval gate requires assignee and approver. | Local benchmark, Studio preview, and maker rules |
+| Approval | Approve a new attempt, reject a different attempt, and reply to an old approval after beginning another attempt. Try a controlled timeout. | Approve advances to In progress, reject returns to Triage, and old or expired responses leave the newer state alone. Record any duplicate cards and confirm the recipient and attempted write in run history. | Tenant flow history and row state |
+| Engineering verification | Use the supplied amended-report scenario. Record an initial failure and try moving to UAT without peer review, a passing test, or a named reviewer. | Preview identifies missing evidence. Keep the failed run and expected versus actual results in the test record, and enter the fix and separate peer-review evidence. | Local harness, Studio preview, and tenant test record |
+| UAT handoff | Set Ready for UAT with the reviewer and round filled. Repeat the update with the same round after notification. Try a new round after rejection. | Reviewer receives the first handoff, an already marked round is skipped, and a new round sends a new message. In a forced failure after sending, check run history and reconcile whether a message already went out before retrying. | Tenant email, row fields, and flow history |
+| Release | Attempt release without a current-round acceptance or release reference. Record a rejection, return to In progress, retest, and record a new acceptance. | Local policy blocks incomplete release. In the tenant app, the coordinator checks current-round evidence, links a release, and records notes and the rollback plan before updating the stage. Old signoffs remain visible. | Local harness, tenant app, and UAT evidence |
+| SQL and status page | Check all programs, each program filter, current UAT after rework, a release exactly on target, and an overdue open item. Try a missing request foreign key and a literal quote in the parameter. | One row per request, no fan-out, stable latest signoff, expected SLA categories, rejected orphan, and literal parameter matching. Status page and CSV reconcile. | Local SQLite and axe scripts |
+| Accessibility | Use only keyboard. Test Tab and Shift+Tab, activate the skip link and each program link, and use the scrollable table with arrow keys. Check a 320 CSS pixel viewport and 400% zoom at a 1280 CSS pixel viewport. Use VoiceOver to navigate landmarks, columns, and values. | Visible focus and logical order, no trap, clear current program, and working navigation. Only the table needs horizontal scrolling. Program area and statuses are readable without relying on color. | Automated axe and computed text contrast locally. Keyboard, zoom/reflow, and VoiceOver need manual browser verification. [WCAG 2.1](https://www.w3.org/TR/WCAG21/) |
+
+## Exit and discrepancy handling
+
+The engineer attaches automated output and release candidate ID. The program lead records Accepted or Rejected for each required UAT scenario and signs off the current round. Record the issue ID, stage, user role, expected result, actual result, steps, timestamp, build, and evidence for each discrepancy. A blocker returns the request to In progress and requires a new test pass and signoff round. The release coordinator records the rollout window, smoke check, and rollback plan before marking a request Released.
+
+[Program staff UAT script](uat-script.md) · [Peer-review checklist](peer-review.md)

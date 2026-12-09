@@ -1,0 +1,93 @@
+{
+  "solution": "RegulatoryChangeTracker",
+  "publisher": "RegulatoryAppsLab",
+  "prefix": "crq",
+  "optionValuePrefix": 47320,
+  "version": "1.0.0.0",
+  "tables": [
+    {
+      "name": "ChangeRequest", "label": "Change Request", "plural": "Change Requests",
+      "forms": [
+        {"label": "Manage change request", "fields": ["Name", "Problem", "ProgramArea", "RequestKind", "Impact", "Urgency", "Priority", "Stage", "Engineer", "ApproverEmail", "ApprovalCycle", "ApprovalOutcome", "FixNotes", "ReviewReference", "UatReviewerEmail", "UatCycle", "Release"]}
+      ],
+      "views": [
+        {"label": "Change queue", "fields": ["Name", "ProgramArea", "RequestKind", "Priority", "Stage"], "filter": ["Stage", "ne", "Released"]},
+        {"label": "Ready for UAT", "fields": ["Name", "ProgramArea", "Priority", "UatReviewerEmail"], "filter": ["Stage", "eq", "Ready for UAT"]},
+        {"label": "Released fixes and enhancements", "fields": ["Name", "ProgramArea", "RequestKind", "Release"], "filter": ["Stage", "eq", "Released"]}
+      ],
+      "columns": [
+        {"name": "Name", "label": "Title", "type": "text", "max": 160, "required": true},
+        {"name": "Problem", "label": "Problem and reproduction steps", "type": "memo", "required": true},
+        {"name": "ProgramArea", "label": "Program area", "type": "choice", "choices": {"Product Registration": 473200000, "Use Reporting": 473200001}, "required": true},
+        {"name": "RequestKind", "label": "Request type", "type": "choice", "choices": {"Production fix": 473200000, "Enhancement": 473200001}, "required": true},
+        {"name": "Impact", "label": "Impact", "type": "choice", "choices": {"High": 473200000, "Medium": 473200001, "Low": 473200002}, "required": true},
+        {"name": "Urgency", "label": "Urgency", "type": "choice", "choices": {"High": 473200000, "Medium": 473200001, "Low": 473200002}, "required": true},
+        {"name": "Priority", "label": "Priority", "type": "choice", "choices": {"P1": 473200000, "P2": 473200001, "P3": 473200002}},
+        {"name": "Stage", "label": "Workflow stage", "type": "choice", "choices": {"Intake": 473200000, "Triage": 473200001, "Pending approval": 473200002, "In progress": 473200003, "Ready for UAT": 473200004, "Released": 473200005}, "default": "Intake", "required": true},
+        {"name": "Engineer", "label": "Assigned engineer", "type": "text", "max": 120},
+        {"name": "ApproverEmail", "label": "Approver email", "type": "email"},
+        {"name": "ApprovalOutcome", "label": "Approval outcome", "type": "choice", "choices": {"Approved": 473200000, "Rejected": 473200001}},
+        {"name": "ApprovalCycle", "label": "Approval attempt reference", "type": "text", "max": 100},
+        {"name": "FixNotes", "label": "Implementation and test notes", "type": "memo"},
+        {"name": "ReviewReference", "label": "Peer review reference", "type": "text"},
+        {"name": "UatReviewerEmail", "label": "UAT reviewer email", "type": "email"},
+        {"name": "UatCycle", "label": "UAT round reference", "type": "text", "max": 100},
+        {"name": "UatNotifiedCycle", "label": "Last UAT round notified", "type": "text", "max": 100},
+        {"name": "Release", "label": "Release", "type": "lookup", "target": "Release"}
+      ]
+    },
+    {
+      "name": "TestCase", "label": "Test Case", "plural": "Test Cases",
+      "forms": [{"label": "Test evidence", "fields": ["Name", "Request", "Steps", "ExpectedResult", "ActualResult", "Result"]}],
+      "views": [{"label": "Test cases", "fields": ["Name", "Request", "Result"]}],
+      "columns": [
+        {"name": "Name", "label": "Scenario", "type": "text", "required": true},
+        {"name": "Request", "label": "Change Request", "type": "lookup", "target": "ChangeRequest", "required": true},
+        {"name": "Steps", "label": "Steps", "type": "memo", "required": true},
+        {"name": "ExpectedResult", "label": "Expected result", "type": "memo", "required": true},
+        {"name": "ActualResult", "label": "Actual result", "type": "memo"},
+        {"name": "Result", "label": "Verification result", "type": "choice", "choices": {"Pending": 473200000, "Passed": 473200001, "Failed": 473200002}, "default": "Pending", "required": true}
+      ]
+    },
+    {
+      "name": "UatSignoff", "label": "UAT Signoff", "plural": "UAT Signoffs",
+      "forms": [{"label": "Program decision", "fields": ["Name", "Request", "UatCycle", "Reviewer", "Decision", "DecidedAt", "Notes"]}],
+      "views": [{"label": "Program signoffs", "fields": ["Name", "Request", "UatCycle", "Reviewer", "Decision", "DecidedAt"]}],
+      "columns": [
+        {"name": "Name", "label": "Signoff title", "type": "text", "required": true},
+        {"name": "Request", "label": "Change Request", "type": "lookup", "target": "ChangeRequest", "required": true},
+        {"name": "UatCycle", "label": "UAT round reference", "type": "text", "max": 100, "required": true},
+        {"name": "Reviewer", "label": "Program reviewer", "type": "email", "required": true},
+        {"name": "Decision", "label": "Program decision", "type": "choice", "choices": {"Accepted": 473200000, "Rejected": 473200001}, "required": true},
+        {"name": "DecidedAt", "label": "Decision timestamp", "type": "datetime", "required": true},
+        {"name": "Notes", "label": "Acceptance evidence or discrepancy", "type": "memo", "required": true}
+      ]
+    },
+    {
+      "name": "Release", "label": "Release", "plural": "Releases",
+      "forms": [{"label": "Release record", "fields": ["Name", "ReleasedAt", "ReleaseNotes", "RollbackPlan"]}],
+      "views": [{"label": "Release history", "fields": ["Name", "ReleasedAt"]}],
+      "columns": [
+        {"name": "Name", "label": "Release reference", "type": "text", "required": true},
+        {"name": "ReleasedAt", "label": "Release timestamp", "type": "datetime", "required": true},
+        {"name": "ReleaseNotes", "label": "Release notes", "type": "memo", "required": true},
+        {"name": "RollbackPlan", "label": "Rollback plan", "type": "memo", "required": true}
+      ]
+    }
+  ],
+  "modelDrivenApp": {
+    "name": "crq_RegulatoryChangeTracker", "label": "Regulatory Change Tracker", "area": "Regulatory applications",
+    "navigation": [
+      {"label": "Intake and verification", "tables": ["ChangeRequest", "TestCase", "UatSignoff"]},
+      {"label": "Delivery", "tables": ["Release"]}
+    ]
+  },
+  "businessRules": [
+    {"table": "ChangeRequest", "name": "Approval routing details", "scope": "Table",
+     "if": ["Stage", "eq", "Pending approval"], "require": ["Engineer", "ApproverEmail", "ApprovalCycle"]},
+    {"table": "ChangeRequest", "name": "UAT handoff details", "scope": "Table",
+     "if": ["Stage", "eq", "Ready for UAT"], "require": ["ReviewReference", "UatReviewerEmail", "UatCycle"]},
+    {"table": "ChangeRequest", "name": "Release reference", "scope": "Table",
+     "if": ["Stage", "eq", "Released"], "require": ["Release"]}
+  ]
+}

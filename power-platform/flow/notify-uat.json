@@ -1,0 +1,193 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crq_dataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crq_outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "DataverseUrl": {
+          "defaultValue": "https://YOUR-ORG.crm.dynamics.com",
+          "type": "String"
+        }
+      },
+      "triggers": {
+        "When_stage_changes": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "crq_changerequest",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "crq_stage",
+              "subscriptionRequest/filterexpression": "crq_stage eq 473200004"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Read_request": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "crq_changerequests",
+              "recordId": "@triggerBody()?['crq_changerequestid']"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "If_round_needs_notification": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@body('Read_request')?['crq_stage']",
+                  473200004
+                ]
+              },
+              {
+                "not": [
+                  {
+                    "equals": [
+                      "@empty(trim(coalesce(body('Read_request')?['crq_uatcycle'], '')))",
+                      true
+                    ]
+                  }
+                ]
+              },
+              {
+                "equals": [
+                  "@body('Read_request')?['crq_uatcycle']",
+                  "@triggerBody()?['crq_uatcycle']"
+                ]
+              },
+              {
+                "not": [
+                  {
+                    "equals": [
+                      "@empty(trim(coalesce(body('Read_request')?['crq_uatrevieweremail'], '')))",
+                      true
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": [
+                  {
+                    "equals": [
+                      "@empty(trim(coalesce(body('Read_request')?['crq_reviewreference'], '')))",
+                      true
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": [
+                  {
+                    "equals": [
+                      "@body('Read_request')?['crq_uatnotifiedcycle']",
+                      "@body('Read_request')?['crq_uatcycle']"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Send_UAT_handoff": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@body('Read_request')?['crq_uatrevieweremail']",
+                  "emailMessage/Subject": "Ready for user acceptance testing: @{body('Read_request')?['crq_name']}",
+                  "emailMessage/Body": "<p><a href=\"@{parameters('DataverseUrl')}/main.aspx?appname=crq_RegulatoryChangeTracker&amp;pagetype=entityrecord&amp;etn=crq_changerequest&amp;id=%7B@{triggerBody()?['crq_changerequestid']}%7D\">Open the change request in Regulatory Change Tracker</a>. Follow the UAT script and record the decision in UAT Signoffs for the current round.</p>"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Record_notification": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Send_UAT_handoff": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "crq_changerequests",
+                  "recordId": "@triggerBody()?['crq_changerequestid']",
+                  "item/crq_uatnotifiedcycle": "@body('Read_request')?['crq_uatcycle']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Read_request": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "outputs": {}
+    }
+  }
+}

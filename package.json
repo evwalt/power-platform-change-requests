@@ -1,0 +1,12 @@
+{
+  "name": "power-platform-change-requests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "audit:accessibility": "node scripts/audit-accessibility.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "jsdom": "29.1.1"
+  }
+}

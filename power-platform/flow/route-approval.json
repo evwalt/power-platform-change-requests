@@ -1,0 +1,296 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crq_dataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_approvals": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "crq_approvals"
+        },
+        "api": {
+          "name": "shared_approvals"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_stage_changes": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "crq_changerequest",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "crq_stage",
+              "subscriptionRequest/filterexpression": "crq_stage eq 473200002"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Read_request": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "crq_changerequests",
+              "recordId": "@triggerBody()?['crq_changerequestid']"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "If_current_attempt_is_ready": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@body('Read_request')?['crq_stage']",
+                  473200002
+                ]
+              },
+              {
+                "not": [
+                  {
+                    "equals": [
+                      "@empty(trim(coalesce(body('Read_request')?['crq_approvalcycle'], '')))",
+                      true
+                    ]
+                  }
+                ]
+              },
+              {
+                "equals": [
+                  "@body('Read_request')?['crq_approvalcycle']",
+                  "@triggerBody()?['crq_approvalcycle']"
+                ]
+              },
+              {
+                "not": [
+                  {
+                    "equals": [
+                      "@empty(trim(coalesce(body('Read_request')?['crq_approveremail'], '')))",
+                      true
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": [
+                  {
+                    "equals": [
+                      "@empty(trim(coalesce(body('Read_request')?['crq_engineer'], '')))",
+                      true
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Wait_for_approval": {
+              "type": "OpenApiConnectionWebhook",
+              "runAfter": {},
+              "limit": {
+                "timeout": "P3D"
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_approvals",
+                  "operationId": "StartAndWaitForAnApproval",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+                },
+                "parameters": {
+                  "approvalType": "Basic",
+                  "WebhookApprovalCreationInput/title": "Review change request @{body('Read_request')?['crq_name']}",
+                  "WebhookApprovalCreationInput/assignedTo": "@body('Read_request')?['crq_approveremail']",
+                  "WebhookApprovalCreationInput/details": "Request @{triggerBody()?['crq_changerequestid']}, attempt @{triggerBody()?['crq_approvalcycle']}. Review the problem and assignment in Regulatory Change Tracker.",
+                  "WebhookApprovalCreationInput/enableReassignment": false
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Recheck_request": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Wait_for_approval": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "crq_changerequests",
+                  "recordId": "@triggerBody()?['crq_changerequestid']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "If_attempt_is_still_current": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@body('Recheck_request')?['crq_stage']",
+                      473200002
+                    ]
+                  },
+                  {
+                    "not": [
+                      {
+                        "equals": [
+                          "@empty(trim(coalesce(body('Recheck_request')?['crq_approvalcycle'], '')))",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@body('Recheck_request')?['crq_approvalcycle']",
+                      "@triggerBody()?['crq_approvalcycle']"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@body('Recheck_request')?['crq_approveremail']",
+                      "@body('Read_request')?['crq_approveremail']"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@body('Recheck_request')?['crq_engineer']",
+                      "@body('Read_request')?['crq_engineer']"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "If_approved": {
+                  "type": "If",
+                  "expression": {
+                    "equals": [
+                      "@body('Wait_for_approval')?['outcome']",
+                      "Approve"
+                    ]
+                  },
+                  "actions": {
+                    "Mark_approved": {
+                      "type": "OpenApiConnection",
+                      "runAfter": {},
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "UpdateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "crq_changerequests",
+                          "recordId": "@triggerBody()?['crq_changerequestid']",
+                          "item/crq_stage": 473200003,
+                          "item/crq_approvaloutcome": 473200000
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "If_rejected": {
+                        "type": "If",
+                        "expression": {
+                          "equals": [
+                            "@body('Wait_for_approval')?['outcome']",
+                            "Reject"
+                          ]
+                        },
+                        "actions": {
+                          "Return_to_triage": {
+                            "type": "OpenApiConnection",
+                            "runAfter": {},
+                            "inputs": {
+                              "host": {
+                                "connectionName": "shared_commondataserviceforapps",
+                                "operationId": "UpdateRecord",
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                              },
+                              "parameters": {
+                                "entityName": "crq_changerequests",
+                                "recordId": "@triggerBody()?['crq_changerequestid']",
+                                "item/crq_stage": 473200001,
+                                "item/crq_approvaloutcome": 473200001
+                              },
+                              "authentication": "@parameters('$authentication')"
+                            }
+                          }
+                        },
+                        "else": {
+                          "actions": {}
+                        },
+                        "runAfter": {}
+                      }
+                    }
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "Recheck_request": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {
+            "Read_request": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "outputs": {}
+    }
+  }
+}

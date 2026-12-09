@@ -1,0 +1,49 @@
+// Create each measure separately on the imported Request Status table.
+
+Requests =
+    COALESCE(COUNTROWS('Request Status'), 0)
+
+Open Requests =
+    CALCULATE(
+        [Requests],
+        KEEPFILTERS('Request Status'[Stage] <> "Released")
+    )
+
+Ready for UAT =
+    CALCULATE(
+        [Requests],
+        KEEPFILTERS('Request Status'[Stage] = "Ready for UAT")
+    )
+
+Overdue Open =
+    CALCULATE(
+        [Open Requests],
+        KEEPFILTERS('Request Status'[SlaStatus] = "Overdue")
+    )
+
+Released Within Target =
+    CALCULATE(
+        [Requests],
+        KEEPFILTERS('Request Status'[Stage] = "Released"),
+        KEEPFILTERS('Request Status'[SlaStatus] = "Met")
+    )
+
+Released With Target Outcome =
+    CALCULATE(
+        [Requests],
+        KEEPFILTERS('Request Status'[Stage] = "Released"),
+        KEEPFILTERS('Request Status'[SlaStatus] IN {"Met", "Missed"})
+    )
+
+Release SLA Met % =
+    DIVIDE([Released Within Target], [Released With Target Outcome])
+
+Median Release Lead Time Hours =
+    MEDIANX(
+        FILTER(
+            'Request Status',
+            'Request Status'[Stage] = "Released" &&
+                NOT ISBLANK('Request Status'[ReleasedAtUtc])
+        ),
+        ('Request Status'[ReleasedAtUtc] - 'Request Status'[SubmittedAtUtc]) * 24
+    )

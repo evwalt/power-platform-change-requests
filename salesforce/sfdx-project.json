@@ -1,0 +1,8 @@
+{
+  "name": "regulatory-change-tracker",
+  "packageDirectories": [
+    { "path": "force-app", "default": true }
+  ],
+  "namespace": "",
+  "sourceApiVersion": "65.0"
+}
