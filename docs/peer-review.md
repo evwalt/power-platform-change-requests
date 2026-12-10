@@ -1,4 +1,4 @@
-# Peer-review checklist
+# Peer-Review Checklist
 
 - [ ] Confirm the reported problem, affected program, classification as a fix or enhancement, reproduction steps, and acceptance criteria against the request.
 - [ ] Trace the schema change, column and choice IDs, relationship deletes, saved view filters, and release impact. Check how existing rows and audit history behave.

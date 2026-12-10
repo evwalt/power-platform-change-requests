@@ -1,6 +1,6 @@
-# Test plan
+# Test Plan
 
-## Objective and entry conditions
+## Objective and Entry Conditions
 
 Verify that staff can route a change request, document a production fix or enhancement, validate the fix, and record a release with evidence. Use synthetic records. For the tenant pass, use a dedicated development environment, confirmed test recipients, a test build of the regulatory application, two staff test accounts, and the setup steps in [Power Platform setup](power-platform.md).
 
@@ -15,7 +15,7 @@ Verify that staff can route a change request, document a production fix or enhan
 | SQL and status page | Check all programs, each program filter, current UAT after rework, a release exactly on target, and an overdue open item. Try a missing request foreign key and a literal quote in the parameter. | One row per request, no fan-out, stable latest signoff, expected SLA categories, rejected orphan, and literal parameter matching. Status page and CSV reconcile. | Local SQLite and axe scripts |
 | Accessibility | Use only keyboard. Test Tab and Shift+Tab, activate the skip link and each program link, and use the scrollable table with arrow keys. Check a 320 CSS pixel viewport and 400% zoom at a 1280 CSS pixel viewport. Use VoiceOver to navigate landmarks, columns, and values. | Visible focus and logical order, no trap, clear current program, and working navigation. Only the table needs horizontal scrolling. Program area and statuses are readable without relying on color. | Automated axe and computed text contrast locally. Keyboard, zoom/reflow, and VoiceOver need manual browser verification. [WCAG 2.1](https://www.w3.org/TR/WCAG21/) |
 
-## Exit and discrepancy handling
+## Exit and Discrepancy Handling
 
 The engineer attaches automated output and release candidate ID. The program lead records Accepted or Rejected for each required UAT scenario and signs off the current round. Record the issue ID, stage, user role, expected result, actual result, steps, timestamp, build, and evidence for each discrepancy. A blocker returns the request to In progress and requires a new test pass and signoff round. The release coordinator records the rollout window, smoke check, and rollback plan before marking a request Released.
 

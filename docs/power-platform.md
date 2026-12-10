@@ -1,27 +1,27 @@
-# Power Platform setup and smoke test
+# Power Platform Setup and Smoke Test
 
 [dataverse.json](../power-platform/dataverse.json) contains the table and app definitions. The local packer compiles it to SolutionPackager XML with the `crq` publisher prefix. The unmanaged ZIP includes Dataverse tables, local choices, restrictive lookups, main forms, system views, a model-driven app, and its sitemap. Native business rules, the canvas screen, and flows are authored in Maker after import. The source for each is in this repo.
 
-## Verify the model-driven app after import
+## Verify the Model-Driven App After Import
 
 1. In [Power Apps Maker](https://make.powerapps.com/), select your Dataverse developer environment. Open **Solutions > Regulatory Change Tracker**. Confirm the four tables are present. Open the **Regulatory Change Tracker** app in the designer, verify all four table pages are available, and open each main form and default view.
 2. In **Change Requests**, verify **Change queue**, **Ready for UAT**, and **Released fixes and enhancements** are available. On **Test Cases** and **UAT Signoffs**, confirm the Change Request lookup resolves. On a Change Request, verify the Release lookup. If a custom view is disabled in the app, select the table's **Views** in the app designer and enable it.
 3. If the tenant rejects the archive, save the import log from **Solutions > See history**. For a Maker-based rebuild, create a solution named **Regulatory Change Tracker** with a new publisher using prefix `crq` and option-value prefix `47320`. Inside the solution, use **New > Table > Table (advanced properties)** and create Release, Change Request, Test Case, and UAT Signoff in that order with **Organization** ownership. Set each primary name from the `Name` column in the source. On each table, open **Columns > New column** and reproduce the text, email, multiline text, date/time, and local choices from the source. Use **Relationships > Add relationship > Many-to-one** or add a Lookup column for each `target` entry, and configure **Restrict Delete** on the relationship. Match the numeric choice values where Maker permits it, or inspect the generated values and substitute them in the flow trigger and Update a row actions. Create the form and views under each table using the source fields and filters. Create the app through **New > App > Model-driven app**, add four **Dataverse table** pages, place them in the sitemap groups from the source, and save and publish the app in that developer environment.
 
-## Author the native business rules
+## Author the Native Business Rules
 
 Inside the solution, go to **Tables > Change Request > Business rules > New business rule**. For each entry in `businessRules`, set its name and scope to **Entity** in the rule designer. Set the condition to **Workflow stage Equals** the specified choice. In the true branch, add **Set Business Required** for each field in `require`. In the false branch, set the same fields to **Not Business Required** so that users can save other stages. Validate, save, and activate each rule. Confirm that the main form shows the required indicators in the correct stage and clears them when the request is returned for rework. [Dataverse business rules](https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-create-business-rule)
 
 These rules guide completion of fields on the current record. The test and signoff decisions involve related rows, and the local Power Fx policy models them as explicitly supplied evidence. When using the model-driven app, a release coordinator must look up the test evidence, latest signoff for the current round, and release record before advancing a request.
 
-## Author the Canvas transition screen
+## Author the Canvas Transition Screen
 
 1. In the same solution, choose **New > App > Canvas app** and create a blank tablet app. On the tree, rename the first screen `TransitionReview`.
 2. Open [TransitionReview.pa.yaml](../power-platform/canvas/TransitionReview.pa.yaml). Use **Insert** to add each classic text input, dropdown, checkbox, and label. Rename each control to the YAML key and set its properties in the formula bar from the values under `Properties`. Set the input controls first. Use the installed Studio control versions and omit the first `=` from each formula bar value. The full YAML is a source reference. Studio code view accepts supported control snippets, and the surrounding `Screens` and `App` documents belong to the app source format. [Canvas source YAML](https://learn.microsoft.com/power-apps/maker/canvas-apps/power-apps-yaml), [Studio code view](https://learn.microsoft.com/power-apps/maker/canvas-apps/code-view)
 3. Select **App**, choose the **Formulas** property, and paste the output of `python3 scripts/emit_canvas.py --studio-formulas` into an English (US) formula bar. Set **StartScreen** to `TransitionReview`. Add or finish wiring the two result labels, and make sure App Checker reports no formula errors.
 4. Preview the screen. The initial example should say **Transition allowed** and **P1 / 4 elapsed hours**. Select **(Unset)** in Impact or Urgency to verify the validation message and **No SLA target**, and restore both to **High**. Set target stage to **Released** to confirm that Intake cannot skip Triage. Switch current to **Ready for UAT**, check **Program staff accepted this UAT round**, and leave Release reference blank. Enter a release reference and check that the proposed transition changes to allowed. The screen previews decisions without modifying Dataverse records.
 
-## Author the cloud flows
+## Author the Cloud Flows
 
 In the solution, create connection references for **Microsoft Dataverse**, **Approvals**, and **Office 365 Outlook** using dedicated test connections. Create each flow through **New > Automation > Cloud flow > Automated**. The JSON definitions under [power-platform/flow](../power-platform/flow) show the action names, branches, field mappings, and connector parameters. Recreate the actions in the designer, check the connection bindings, and use consenting test recipients before enabling either flow. These are definition files for the designer workflow. The solution ZIP does not carry the tenant-specific cloud flow records or connection references.
 
