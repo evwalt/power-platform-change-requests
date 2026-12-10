@@ -1,6 +1,6 @@
 # Power Platform Setup and Smoke Test
 
-[dataverse.json](../power-platform/dataverse.json) contains the table and app definitions. The local packer compiles it to SolutionPackager XML with the `crq` publisher prefix. The unmanaged ZIP includes Dataverse tables, local choices, restrictive lookups, main forms, system views, a model-driven app, and its sitemap. Native business rules, the canvas screen, and flows are authored in Maker after import. The source for each is in this repo.
+[dataverse.json](../power-platform/dataverse.json) contains the table and app definitions. The local packer compiles it to SolutionPackager XML with the `crq` publisher prefix. The unmanaged ZIP includes Dataverse tables, local choices, restrictive lookups, main forms, system views, a model-driven app, and its sitemap. Native business rules, the canvas screen, and flows are authored in Maker after import. The source for each is in this repo. Program staff record user acceptance testing (UAT) decisions in the UAT Signoff table.
 
 ## Verify the Model-Driven App After Import
 

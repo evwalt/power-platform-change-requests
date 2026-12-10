@@ -4,7 +4,7 @@
 
 **Roles** · A program reviewer checks the report and records the decision. An engineering owner prepares the test build and fixture and resolves discrepancies. The release coordinator waits for a completed decision for the current round.
 
-**Before starting** · Confirm the test environment, request ID, UAT round, and release candidate. Use a test reporting period with a synthetic original filing for 10 units, a revision of that filing for 12 units, and a separate unchanged filing of 5 units. Use the same units throughout. Keep the synthetic submission identifiers in the expected-result notes.
+**Before starting** · Confirm the test environment, request ID, user acceptance testing (UAT) round, and release candidate. Use a test reporting period with a synthetic original filing for 10 units, a revision of that filing for 12 units, and a separate unchanged filing of 5 units. Use the same units throughout. Keep the synthetic submission identifiers in the expected-result notes.
 
 | Step | What to do | Expected result |
 | --- | --- | --- |

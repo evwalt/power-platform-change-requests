@@ -1,6 +1,6 @@
 # Regulatory Change Tracker
 
-Regulatory Change Tracker is a Microsoft Power Platform solution for tracking and approving production change requests on a departmental application team. It models the request lifecycle from intake through triage, approval, engineering verification, program user acceptance testing (UAT), and release, with Dataverse tables, model-driven and canvas Power Apps, Power Fx rules, Power Automate flow definitions, and SQL and DAX reporting.
+Regulatory Change Tracker is a Microsoft Power Platform solution for tracking and approving production change requests on a departmental application team. It models the request lifecycle from intake through triage, approval, engineering verification, program user acceptance testing (UAT), and release, with Dataverse tables, model-driven and canvas Power Apps, Power Fx rules, Power Automate flow definitions, and SQL and Data Analysis Expressions (DAX) reporting.
 
 ## Overview
 
@@ -29,8 +29,8 @@ The example request corrects duplicate totals after a monthly pesticide-use repo
 - Approval authorizes an engineer to work. UAT records the program's decision about a specific test round. Release records what changed and how to roll it back. A failed review or rejection returns the request for rework.
 - Dataverse relationships keep test cases and signoffs with the request and allow several requests to link to a release. The SQLite view aggregates tests and joins the latest signoff for the current UAT round so that a superseded acceptance never appears as the current decision.
 - Power Fx validates a proposed transition from explicit inputs. The canvas source uses the same expressions as the .NET harness so that the benchmark exercises the rule logic shown in the screen. The screen does not collect authority to advance a record.
-- The SLA example uses elapsed UTC hours from submission to release. Policy assigns the priority and target, and SQL derives the due time and SLA category.
-- The status page uses a skip link, heading and landmark structure, text statuses, table headers, visible focus styles, and a separately scrollable table. The automated checks target WCAG 2.1 A/AA rules axe can exercise in jsdom. The script separately checks static text contrast at 4.5:1. Browser reflow, keyboard behavior, and VoiceOver checks are in the test plan. [WCAG 2.1](https://www.w3.org/TR/WCAG21/)
+- The service-level agreement (SLA) example uses elapsed UTC hours from submission to release. Policy assigns the priority and target, and SQL derives the due time and SLA category.
+- The status page uses a skip link, heading and landmark structure, text statuses, table headers, visible focus styles, and a separately scrollable table. The automated checks target Web Content Accessibility Guidelines (WCAG) 2.1 A/AA rules axe can exercise in jsdom. The script separately checks static text contrast at 4.5:1. Browser reflow, keyboard behavior, and VoiceOver checks are in the test plan. [WCAG 2.1](https://www.w3.org/TR/WCAG21/)
 
 ## Getting Started
 
@@ -65,7 +65,7 @@ This runs the cached Power Fx evaluator, verifies SQL on SQLite, regenerates the
    scripts/pack_solution.sh
    ```
 
-   `scripts/pack_solution.sh` calls the Microsoft SolutionPackager library shipped inside the pinned PAC tool, and then extracts the archive again to verify its contents. The equivalent `pac` command is below; run it in a shell where PAC can create `~/Library/Application Support/Microsoft/PowerAppsCli`. [PAC solution commands](https://learn.microsoft.com/power-platform/developer/cli/reference/solution)
+   `scripts/pack_solution.sh` calls the Microsoft SolutionPackager library shipped inside the pinned Power Platform CLI (PAC) tool, and then extracts the archive again to verify its contents. The equivalent `pac` command is below; run it in a shell where PAC can create `~/Library/Application Support/Microsoft/PowerAppsCli`. [PAC solution commands](https://learn.microsoft.com/power-platform/developer/cli/reference/solution)
 
    ```sh
    python3 scripts/emit_solution.py .local/pac-source
