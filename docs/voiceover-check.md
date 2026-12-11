@@ -50,13 +50,13 @@ Fill in the table with Pass, Fail, or Pending. For each failure, capture the rou
 
 | Date, Reviewer, and Revision | macOS, Safari, and Chrome Versions | Playwright Command and Result |
 | --- | --- | --- |
-|  |  |  |
+| 2026-12-10, Evan Walter, a5049b9 | macOS 13.7.8, Safari 18.6 | `npm run a11y` passed in Chromium 140; `A11Y_BROWSER=webkit node scripts/a11y.mjs` passed except focus after Back (see [WebKit check](webkit-check.md)) |
 
 | Step | Result | Observed Announcement or Behavior | Criterion and Follow-up |
 | --- | --- | --- | --- |
-| A. Keyboard and skip link | Pending |  |  |
-| B. Landmarks and reading order | Pending |  |  |
-| C. Table headers | Pending |  |  |
-| D. Link names and focus return | Pending |  |  |
-| E. Navigation and export updates | Pending |  |  |
-| F. Zoom, reflow, and spacing | Pending |  |  |
+| A. Keyboard and skip link | Pass | Option+Tab order and skip link matched the expected sequence; focus outline visible at each stop. | No follow-up |
+| B. Landmarks and reading order | Pass | Landmarks, heading, and reading order as expected; each total read with its label. | No follow-up |
+| C. Table headers | Pass | Cells read with their column and row headers. | No follow-up |
+| D. Link names and focus return | Pass | Link names and current program as expected. After Back, Option+Tab returned to Use Reporting, so the WebKit automation result does not reproduce in Safari. | No follow-up |
+| E. Navigation and export updates | Pass | Program switches loaded a new page with no in-place updates; the CSV download left the link reachable. | No follow-up |
+| F. Zoom, reflow, and spacing | Pass | At 200% zoom the heading, totals, filters, and download link stayed legible and operable. | No follow-up |

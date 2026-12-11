@@ -4,7 +4,7 @@
 
 Reviewed December 10, 2026, against Web Content Accessibility Guidelines (WCAG) 2.1 Levels A and AA. The scope covers the local status page at `/`, `/product-registration/`, and `/use-reporting/`, including the link to the comma-separated values (CSV) export. The scope is the web report and its controls. [WCAG 2.1 Recommendation](https://www.w3.org/TR/WCAG21/)
 
-The checks used the generated sample data on macOS 13.7.8, Intel Core i5 (2.3 GHz, x86-64), .NET 10.0.400, and Node 24.21.0. Axe-core 4.14.1 with jsdom reported no structural violations. The minimum static text contrast was 8.31:1. The Playwright 1.55.1 suite ran in Chromium 140.0.7339.186 on the same machine. After the fixes below, `npm run a11y` passed in full. The VoiceOver checks remain open.
+The checks used the generated sample data on macOS 13.7.8, Intel Core i5 (2.3 GHz, x86-64), .NET 10.0.400, and Node 24.21.0. Axe-core 4.14.1 with jsdom reported no structural violations. The minimum static text contrast was 8.31:1. The Playwright 1.55.1 suite ran in Chromium 140.0.7339.186 on the same machine. After the fixes below, `npm run a11y` passed in full. The Safari 18.6 VoiceOver and keyboard checks passed on 2026-12-10, and a Playwright WebKit run is recorded in the [WebKit check](webkit-check.md).
 
 ### Rerun the Checks
 
@@ -33,7 +33,7 @@ Three checks in `scripts/a11y.mjs` were wrong, not the page, and were corrected 
 
 ## Success Criteria
 
-**Source review** means the report generator, stylesheet, and generated markup were inspected. **Browser pass** means the Playwright check passed in Chromium 140.0.7339.186. **Manual VoiceOver check pending** refers to the lettered steps in the [VoiceOver checklist](voiceover-check.md). Open results remain part of the review before a conformance claim.
+**Source review** means the report generator, stylesheet, and generated markup were inspected. **Browser pass** means the Playwright check passed in Chromium 140.0.7339.186. **Pass in Safari VoiceOver** refers to the lettered steps in the [VoiceOver checklist](voiceover-check.md). Open results remain part of the review before a conformance claim.
 
 ### Perceivable
 
@@ -45,8 +45,8 @@ Three checks in `scripts/a11y.mjs` were wrong, not the page, and were corrected 
 | 1.2.3 Audio Description or Media Alternative (Prerecorded) | A | No | No prerecorded synchronized media. | Source review | N/A |
 | 1.2.4 Captions (Live) | AA | No | No live synchronized media. | Source review | N/A |
 | 1.2.5 Audio Description (Prerecorded) | AA | No | No prerecorded video in synchronized media. | Source review | N/A |
-| 1.3.1 Info and Relationships | A | Yes | Native landmarks, a heading, a description list for totals, a table caption, and scoped row and column headers carry relationships. | Source review, axe structural rules, manual B and C | Manual VoiceOver check pending |
-| 1.3.2 Meaningful Sequence | A | Yes | Document order follows heading, snapshot, totals, filters, download, and table. The table follows row and column order. | Source review, manual B and C | Manual VoiceOver check pending |
+| 1.3.1 Info and Relationships | A | Yes | Native landmarks, a heading, a description list for totals, a table caption, and scoped row and column headers carry relationships. | Source review, axe structural rules, manual B and C | Pass in Safari VoiceOver (2026-12-10) |
+| 1.3.2 Meaningful Sequence | A | Yes | Document order follows heading, snapshot, totals, filters, download, and table. The table follows row and column order. | Source review, manual B and C | Pass in Safari VoiceOver (2026-12-10) |
 | 1.3.3 Sensory Characteristics | A | Yes | Links identify actions with text. Statuses and the current filter also have text or programmatic cues. | Source review | Pass |
 | 1.3.4 Orientation | AA | Yes | Responsive page layout and local table scrolling support either orientation. No orientation lock is set. | Source review, manual F | Pass by source review |
 | 1.3.5 Identify Input Purpose | AA | No | No fields collect information about the user. | Source review | N/A |
@@ -73,13 +73,13 @@ Three checks in `scripts/a11y.mjs` were wrong, not the page, and were corrected 
 | 2.4.1 Bypass Blocks | A | Yes | A first-focus skip link targets the focusable main landmark. | Source review, Playwright, manual A and B | Browser pass |
 | 2.4.2 Page Titled | A | Yes | Each title identifies the report and active program. | Exact generated-title assertions, manual D | Static pass after remediation |
 | 2.4.3 Focus Order | A | Yes | DOM order places the skip link first, followed by filters, download, and results. The skip target and browser history behavior are exercised. | Playwright, manual A and D | Browser pass |
-| 2.4.4 Link Purpose (In Context) | A | Yes | Link text identifies the skip target, each program, and the download scope and format. | Source review, axe structural rules, manual D | Manual VoiceOver check pending |
+| 2.4.4 Link Purpose (In Context) | A | Yes | Link text identifies the skip target, each program, and the download scope and format. | Source review, axe structural rules, manual D | Pass in Safari VoiceOver (2026-12-10) |
 | 2.4.5 Multiple Ways | AA | No | There is one report. The other routes are results of selecting a program filter. | Source and route review | N/A |
-| 2.4.6 Headings and Labels | AA | Yes | The heading, table caption, navigation label, and results label describe their content or purpose. | Source review, manual B and C | Manual VoiceOver check pending |
+| 2.4.6 Headings and Labels | AA | Yes | The heading, table caption, navigation label, and results label describe their content or purpose. | Source review, manual B and C | Pass in Safari VoiceOver (2026-12-10) |
 | 2.4.7 Focus Visible | AA | Yes | A solid custom outline appears on keyboard focus, and the skip link becomes visible. | Playwright, manual A and F | Browser pass |
 | 2.5.1 Pointer Gestures | A | Yes | All authored actions use ordinary links. The table uses native overflow with a keyboard path. | Source review, manual A and F | Pass by source review |
 | 2.5.2 Pointer Cancellation | A | Yes | Links use the native click activation behavior. There are no author handlers for pointer down. | Source review | Pass |
-| 2.5.3 Label in Name | A | Yes | Link names use their displayed text without an overriding accessible name. | Source review, axe structural rules, manual D | Manual VoiceOver check pending |
+| 2.5.3 Label in Name | A | Yes | Link names use their displayed text without an overriding accessible name. | Source review, axe structural rules, manual D | Pass in Safari VoiceOver (2026-12-10) |
 | 2.5.4 Motion Actuation | A | No | No motion-based controls. | Source review | N/A |
 
 ### Understandable
@@ -102,8 +102,8 @@ Three checks in `scripts/a11y.mjs` were wrong, not the page, and were corrected 
 | Criterion | Level | Applies? | Implementation or Scope Evidence | Check | Result |
 | --- | --- | --- | --- | --- | --- |
 | 4.1.1 Parsing | A | Yes | The output is HTML. The current WCAG 2.1 Recommendation treats this criterion as satisfied for HTML and XML. | Source review and WCAG 2.1 note | Pass |
-| 4.1.2 Name, Role, Value | A | Yes | Native links have text names, the current route exposes `aria-current="page"`, and the focusable region has the name “Request results.” | Source review, axe structural rules, manual B and D | Manual VoiceOver check pending |
-| 4.1.3 Status Messages | AA | No, by source review | The summary and row statuses are delivered in each full page navigation. There are no in-place updates or authored export notifications. | Source review, manual E confirms route and export behavior | Manual VoiceOver check pending to confirm N/A |
+| 4.1.2 Name, Role, Value | A | Yes | Native links have text names, the current route exposes `aria-current="page"`, and the focusable region has the name “Request results.” | Source review, axe structural rules, manual B and D | Pass in Safari VoiceOver (2026-12-10) |
+| 4.1.3 Status Messages | AA | No, by source review | The summary and row statuses are delivered in each full page navigation. There are no in-place updates or authored export notifications. | Source review, manual E confirms route and export behavior | Pass, N/A confirmed in Safari VoiceOver (2026-12-10) |
 
 ## Record the Final Review
 

@@ -112,7 +112,6 @@ Contrast: PASS (axe reported no WCAG violations; minimum text 7.74:1, focus outl
 - Build and publish the Power BI report from the DAX measure specification.
 - Deploy the Salesforce source to an org and run the Apex tests.
 - Run program staff UAT with the UAT script.
-- Complete the Safari VoiceOver checklist and record the remaining WCAG results.
 
 ## Repository Structure
 
