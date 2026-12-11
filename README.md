@@ -1,6 +1,6 @@
-# Regulatory Change Tracker
+# Power Platform Change-Request Tracker
 
-Regulatory Change Tracker is a Microsoft Power Platform solution for tracking and approving production change requests on a departmental application team. It models the request lifecycle from intake through triage, approval, engineering verification, program user acceptance testing (UAT), and release, with Dataverse tables, model-driven and canvas Power Apps, Power Fx rules, Power Automate flow definitions, and SQL and Data Analysis Expressions (DAX) reporting.
+Power Platform Change-Request Tracker is a Microsoft Power Platform solution for tracking and approving production change requests on a departmental application team. It models the request lifecycle from intake through triage, approval, engineering verification, program user acceptance testing (UAT), and release, with Dataverse tables, model-driven and canvas Power Apps, Power Fx rules, Power Automate flow definitions, and SQL and Data Analysis Expressions (DAX) reporting.
 
 ## Overview
 
@@ -65,7 +65,7 @@ Use the [macOS VoiceOver and Keyboard Check](docs/voiceover-check.md) to verify 
 ### Import Into a Power Apps Developer Environment
 
 1. Sign up for the Power Apps Developer Plan with a work or school account. Since November 15, 2026, signup alone no longer provisions a developer environment. Ask the tenant administrator for a managed developer environment with Dataverse and the required Power Apps premium use rights, or use a standard trial environment with Dataverse. [Create a developer environment](https://learn.microsoft.com/power-platform/developer/create-developer-environment), [Developer Plan and licensing](https://learn.microsoft.com/power-platform/developer/plan)
-2. Use the existing `dist/RegulatoryChangeTracker_unmanaged.zip`, or build it from this checkout.
+2. Use the existing `dist/PowerPlatformChangeRequestTracker_unmanaged.zip`, or build it from this checkout.
 
    ```sh
    export PATH="$HOME/.dotnet:$PATH"
@@ -78,10 +78,10 @@ Use the [macOS VoiceOver and Keyboard Check](docs/voiceover-check.md) to verify 
    ```sh
    python3 scripts/emit_solution.py .local/pac-source
    DOTNET_ROOT="$HOME/.dotnet" ~/.local/share/pac/pac solution pack \
-     --folder .local/pac-source --zipfile dist/RegulatoryChangeTracker_unmanaged.zip --packagetype Unmanaged
+     --folder .local/pac-source --zipfile dist/PowerPlatformChangeRequestTracker_unmanaged.zip --packagetype Unmanaged
    ```
 
-3. In [Power Apps Maker](https://make.powerapps.com/), select the developer environment from the environment picker. Open **Solutions > Import solution > Browse**, select the ZIP, choose **Next**, review the details, and choose **Import**. Once the import completes, choose **Publish all customizations** within that test environment. Open the solution and play **Regulatory Change Tracker**. [Microsoft solution import](https://learn.microsoft.com/power-apps/maker/data-platform/import-update-export-solutions/)
+3. In [Power Apps Maker](https://make.powerapps.com/), select the developer environment from the environment picker. Open **Solutions > Import solution > Browse**, select the ZIP, choose **Next**, review the details, and choose **Import**. Once the import completes, choose **Publish all customizations** within that test environment. Open the solution and play **Power Platform Change-Request Tracker**. [Microsoft solution import](https://learn.microsoft.com/power-apps/maker/data-platform/import-update-export-solutions/)
 4. Follow [Power Platform Setup and Smoke Test](docs/power-platform.md) to verify the app and author the native business rules, canvas controls, and two flows from their source. Use the test plan before enabling flows for other staff. If the ZIP fails to import, the setup guide gives the Maker rebuild steps and the source holds the required schema names and numeric choice IDs.
 5. For the report spec, download the generated CSV and follow the [Power BI instructions](reporting/README.md). Power BI Desktop requires Windows. [Power BI Desktop requirements](https://learn.microsoft.com/power-bi/fundamentals/desktop-get-the-desktop)
 

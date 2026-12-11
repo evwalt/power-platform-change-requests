@@ -12,7 +12,7 @@ fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-archive=RegulatoryChangeTracker_unmanaged.zip
+archive=PowerPlatformChangeRequestTracker_unmanaged.zip
 python3 scripts/emit_solution.py "$work/source"
 dotnet build scripts/SolutionPacker -c Release -p:PacDirectory="$pac_directory"
 runner=scripts/SolutionPacker/bin/Release/net10.0/SolutionPacker.dll

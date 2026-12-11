@@ -135,7 +135,7 @@
                   "approvalType": "Basic",
                   "WebhookApprovalCreationInput/title": "Review change request @{body('Read_request')?['crq_name']}",
                   "WebhookApprovalCreationInput/assignedTo": "@body('Read_request')?['crq_approveremail']",
-                  "WebhookApprovalCreationInput/details": "Request @{triggerBody()?['crq_changerequestid']}, attempt @{triggerBody()?['crq_approvalcycle']}. Review the problem and assignment in Regulatory Change Tracker.",
+                  "WebhookApprovalCreationInput/details": "Request @{triggerBody()?['crq_changerequestid']}, attempt @{triggerBody()?['crq_approvalcycle']}. Review the problem and assignment in Power Platform Change-Request Tracker.",
                   "WebhookApprovalCreationInput/enableReassignment": false
                 },
                 "authentication": "@parameters('$authentication')"

@@ -1,5 +1,5 @@
 {
-  "solution": "RegulatoryChangeTracker",
+  "solution": "PowerPlatformChangeRequestTracker",
   "publisher": "RegulatoryAppsLab",
   "prefix": "crq",
   "optionValuePrefix": 47320,
@@ -76,7 +76,7 @@
     }
   ],
   "modelDrivenApp": {
-    "name": "crq_RegulatoryChangeTracker", "label": "Regulatory Change Tracker", "area": "Regulatory applications",
+    "name": "crq_ChangeRequestTracker", "label": "Power Platform Change-Request Tracker", "area": "Regulatory applications",
     "navigation": [
       {"label": "Intake and verification", "tables": ["ChangeRequest", "TestCase", "UatSignoff"]},
       {"label": "Delivery", "tables": ["Release"]}

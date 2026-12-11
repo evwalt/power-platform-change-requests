@@ -150,7 +150,7 @@
                 "parameters": {
                   "emailMessage/To": "@body('Read_request')?['crq_uatrevieweremail']",
                   "emailMessage/Subject": "Ready for user acceptance testing: @{body('Read_request')?['crq_name']}",
-                  "emailMessage/Body": "<p><a href=\"@{parameters('DataverseUrl')}/main.aspx?appname=crq_RegulatoryChangeTracker&amp;pagetype=entityrecord&amp;etn=crq_changerequest&amp;id=%7B@{triggerBody()?['crq_changerequestid']}%7D\">Open the change request in Regulatory Change Tracker</a>. Follow the UAT script and record the decision in UAT Signoffs for the current round.</p>"
+                  "emailMessage/Body": "<p><a href=\"@{parameters('DataverseUrl')}/main.aspx?appname=crq_ChangeRequestTracker&amp;pagetype=entityrecord&amp;etn=crq_changerequest&amp;id=%7B@{triggerBody()?['crq_changerequestid']}%7D\">Open the change request in Power Platform Change-Request Tracker</a>. Follow the UAT script and record the decision in UAT Signoffs for the current round.</p>"
                 },
                 "authentication": "@parameters('$authentication')"
               }
