@@ -16,12 +16,13 @@ const resources = httpOrigin
 
 const css = await resources('status.css');
 const pages = [
-  ['index.html', '/', 4],
-  ['product-registration/index.html', '/product-registration/', 2],
-  ['use-reporting/index.html', '/use-reporting/', 2],
+  ['index.html', '/', 4, 'All programs'],
+  ['product-registration/index.html', '/product-registration/', 2, 'Product Registration'],
+  ['use-reporting/index.html', '/use-reporting/', 2, 'Use Reporting'],
 ];
+let minimumContrast = Infinity;
 
-for (const [file, route, rowCount] of pages) {
+for (const [file, route, rowCount, program] of pages) {
   const url = new URL(route, httpOrigin ?? 'http://localhost');
   const dom = new JSDOM(await resources(httpOrigin ? route : file), { url, runScripts: 'outside-only' });
   try {
@@ -30,6 +31,7 @@ for (const [file, route, rowCount] of pages) {
     const style = document.createElement('style');
     style.textContent = css;
     document.head.append(style);
+    assert.equal(document.title, `Regulatory change requests | ${program}`);
     assert.equal(document.querySelector('nav a[aria-current="page"]')?.getAttribute('href'), route);
     assert.equal(document.querySelectorAll('tbody tr').length, rowCount);
     assert.equal(document.querySelector('main').id, 'main');
@@ -44,11 +46,13 @@ for (const [file, route, rowCount] of pages) {
       .map(({ id, nodes }) => `${id}: ${nodes.map(node => node.target.join(' ')).join(', ')}`)
       .join('\n'));
 
-    for (const selector of ['h1', 'header p', 'dt', 'dd', 'nav a', '.actions > a', 'caption', 'thead th', 'tbody th', 'td', '.release', '.sla']) {
+    for (const selector of ['.skip', 'h1', 'header p', 'dt', 'dd', 'nav a', '.actions > a', 'caption', 'thead th', 'tbody th', 'td', '.release', '.sla']) {
       for (const element of document.querySelectorAll(selector)) {
         const foreground = window.getComputedStyle(element).color;
         const background = opaqueBackground(window, element);
-        assert(contrast(foreground, background) >= 4.5, `${selector}: ${foreground} on ${background}`);
+        const ratio = contrast(foreground, background);
+        minimumContrast = Math.min(minimumContrast, ratio);
+        assert(ratio >= 4.5, `${selector}: ${foreground} on ${background}`);
       }
     }
   } finally {
@@ -60,8 +64,8 @@ const csv = await resources('status.csv');
 assert.match(csv, /^RequestId,Title,ProgramArea,/);
 assert.equal(csv.trimEnd().split('\r\n').length, 5);
 const mode = httpOrigin ? 'HTTP' : 'generated files';
-console.log(`Status report (${mode}): PASS (program filters and CSV)`);
-console.log(`axe-core ${axe.version} via jsdom: PASS (0 violations on all status pages; structural rules, with separate text contrast checks)`);
+console.log(`Status report (${mode}): PASS (page titles, program filters, and CSV)`);
+console.log(`axe-core ${axe.version} via jsdom: PASS (no structural violations; minimum static text contrast ${minimumContrast.toFixed(2)}:1)`);
 
 function opaqueBackground(window, element) {
   for (let node = element; node; node = node.parentElement) {

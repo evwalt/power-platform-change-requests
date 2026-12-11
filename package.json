@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "audit:accessibility": "node scripts/audit-accessibility.mjs"
+    "audit:accessibility": "node scripts/audit-accessibility.mjs",
+    "a11y": "bash scripts/a11y.sh"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
-    "jsdom": "29.1.1"
+    "jsdom": "29.1.1",
+    "playwright": "1.55.1"
   }
 }
