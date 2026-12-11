@@ -12,7 +12,7 @@ The example request corrects duplicate totals after a monthly pesticide-use repo
 | Canvas Power Apps | [Transition review screen and app formulas](power-platform/canvas). The screen previews evidence gates, priority, and target hours. |
 | Power Fx and C# | [Shared formulas](src/Tracker/Rules) run in the Microsoft Power Fx interpreter with approval rejection, skipped stages, missing evidence, and UAT rework exercises. |
 | Power Automate | [Approval routing and UAT notification definitions](power-platform/flow) with Dataverse, Approvals, and Outlook actions. |
-| Reporting | [SQLite schema, view, and bound report query](reporting), a local HTML/CSS status report, CSV export, and DAX measure definitions. |
+| Reporting | [SQLite schema, view, and bound report query](reporting), a local HTML/CSS status report, comma-separated values (CSV) export, and DAX measure definitions. |
 | Testing and release | [Test plan](docs/test-plan.md), [program staff UAT script](docs/uat-script.md), and [peer-review checklist](docs/peer-review.md). |
 | Salesforce | [DX source](salesforce) for a custom object and a release gate, checked with offline source conversion and Apex syntax parsing. |
 
@@ -30,7 +30,7 @@ The example request corrects duplicate totals after a monthly pesticide-use repo
 - Dataverse relationships keep test cases and signoffs with the request and allow several requests to link to a release. The SQLite view aggregates tests and joins the latest signoff for the current UAT round so that a superseded acceptance never appears as the current decision.
 - Power Fx validates a proposed transition from explicit inputs. The canvas source uses the same expressions as the .NET harness so that the benchmark exercises the rule logic shown in the screen. The screen does not collect authority to advance a record.
 - The service-level agreement (SLA) example uses elapsed UTC hours from submission to release. Policy assigns the priority and target, and SQL derives the due time and SLA category.
-- The status page uses a skip link, heading and landmark structure, text statuses, table headers, visible focus styles, and a separately scrollable table. The automated checks target Web Content Accessibility Guidelines (WCAG) 2.1 A/AA rules axe can exercise in jsdom. The script separately checks static text contrast at 4.5:1. Browser reflow, keyboard behavior, and VoiceOver checks are in the test plan. [WCAG 2.1](https://www.w3.org/TR/WCAG21/)
+- The status page has a skip link, heading and landmark structure, text statuses, table headers, visible focus styles, and a separately scrollable table. Program-specific browser titles identify the current view in tabs and history. The [Web Content Accessibility Guidelines (WCAG) 2.1 AA audit](docs/wcag-2.1-aa.md) records the criteria, remediation, and retest.
 
 ## Getting Started
 
@@ -38,7 +38,7 @@ The example request corrects duplicate totals after a monthly pesticide-use repo
 
 .NET 10, Node 24, and Python 3. The scripts look for the SDK in `~/.dotnet` and on the path. Use the Node version configured in nvm.
 
-### Run Locally
+### Run
 
 ```sh
 scripts/dev_up.sh
@@ -46,13 +46,21 @@ scripts/dev_up.sh
 
 Open `http://127.0.0.1:5186/`. The report includes program filters and a downloadable `status.csv`, generated from an in-memory SQLite snapshot of the sample data. Run `scripts/dev_down.sh` in a second terminal, or press Ctrl+C in the first terminal. Set `STATUS_PORT` on startup to use a different port.
 
-### Test and Measure
+### Test
 
 ```sh
 scripts/measure.sh
 ```
 
-This runs the cached Power Fx evaluator, verifies SQL on SQLite, regenerates the site, and runs axe and text contrast checks. For an HTTP pass while the report is running, use `STATUS_ORIGIN=http://127.0.0.1:5186 npm run audit:accessibility`.
+This runs the cached Power Fx evaluator, verifies SQL on SQLite, regenerates the site, and runs structural checks and static text contrast checks. For the Chromium keyboard, layout, and rendered contrast checks, run:
+
+```sh
+npm ci
+PLAYWRIGHT_BROWSERS_PATH=.local/playwright npx playwright install chromium
+npm run a11y
+```
+
+Use the [macOS VoiceOver and Keyboard Check](docs/voiceover-check.md) to verify announcements and behavior in Safari and to record the results.
 
 ### Import Into a Power Apps Developer Environment
 
@@ -84,13 +92,17 @@ Recorded on macOS 13.7.8, Intel Core i5 (2.3 GHz, x86-64), .NET SDK 10.0.400, an
 ```text
 Canvas Power Fx source: PASS (matches interpreter inputs)
 Power Fx workflow: PASS (intake, approval, peer review, UAT, release, and rework)
-Power Fx benchmark: 3,200/3,200 decisions matched (32 input combinations, 100 repetitions), 0.370 ms/decision mean
+Power Fx benchmark: expected decisions matched, 0.370 ms/decision mean
 SQLite reporting: PASS (rollup, current-round UAT, bound filters, SLA boundaries, foreign keys; SQLite 3.53.3)
-Status report (generated files): PASS (program filters and CSV)
-axe-core 4.14.1 via jsdom: PASS (0 violations on all status pages; structural rules, with separate text contrast checks)
+Status report (generated files): PASS (page titles, program filters, and CSV)
+axe-core 4.14.1 via jsdom: PASS (no structural violations; minimum static text contrast 8.31:1)
+Chromium 140.0.7339.186; axe-core 4.14.1
+Keyboard: PASS (forward/reverse order, focus, skip, table scrolling, focus return, filters, Back, CSV)
+Layout: PASS (320 CSS px reflow, text spacing, 200% page zoom at 640 CSS px)
+Contrast: PASS (axe reported no WCAG violations; minimum text 7.74:1, focus outline 6.07:1)
 ```
 
-The HTTP audit also passed for the three status pages (all programs and two program filters) and the CSV export. Timings come from the local Power Fx interpreter.
+`npm run a11y` first failed 11 browser checks, some from checks that were too strict. The fixes were a tight heading line height (1.4.12 and 1.4.10, later shown by a stricter check to be a margin fix) and a focus outline clipped at the top of the viewport (2.4.7), and the page now passes. See the [WCAG audit](docs/wcag-2.1-aa.md). The status page retest verified the active program in both the document title and program navigation on every view. Timings come from the local Power Fx interpreter.
 
 ## Roadmap
 
@@ -99,7 +111,8 @@ The HTTP audit also passed for the three status pages (all programs and two prog
 - Add server-side cross-table transition enforcement, concurrency-safe dispatch, mailbox delivery checks, and live synchronization into reporting.
 - Build and publish the Power BI report from the DAX measure specification.
 - Deploy the Salesforce source to an org and run the Apex tests.
-- Run program staff UAT with the UAT script, and complete a full WCAG conformance review with browser and assistive technology (VoiceOver) passes.
+- Run program staff UAT with the UAT script.
+- Complete the Safari VoiceOver checklist and record the remaining WCAG results.
 
 ## Repository Structure
 
@@ -108,6 +121,6 @@ power-platform/   Dataverse definitions, canvas app source, and Power Automate f
 src/Tracker/      C# Power Fx harness, shared rules, and the status page
 reporting/        SQLite schema, reporting view and query, and DAX measures
 salesforce/       Salesforce DX custom object and Apex release gate
-docs/             Test plan, UAT script, peer-review checklist, and Power Platform setup
+docs/             Test plan, UAT script, peer review, Power Platform setup, and accessibility audit
 scripts/          Run, measure, pack, and verify scripts
 ```

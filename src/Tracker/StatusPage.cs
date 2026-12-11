@@ -9,6 +9,7 @@ static class StatusPage
 
     public static string Render(IReadOnlyList<StatusRow> rows, string? program)
     {
+        var viewTitle = Encode(program ?? "All programs");
         var tableRows = new StringBuilder();
         foreach (var row in rows)
         {
@@ -42,7 +43,7 @@ static class StatusPage
             <head>
               <meta charset="utf-8">
               <meta name="viewport" content="width=device-width, initial-scale=1">
-              <title>Regulatory change requests</title>
+              <title>Regulatory change requests | {viewTitle}</title>
               <link rel="stylesheet" href="/status.css">
             </head>
             <body>
