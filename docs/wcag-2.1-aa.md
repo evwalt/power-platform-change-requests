@@ -1,12 +1,12 @@
-# Status Page WCAG 2.1 AA Audit
+# Status page WCAG 2.1 AA audit
 
-## Scope and Evidence
+## Scope and evidence
 
 Reviewed December 10, 2026, against Web Content Accessibility Guidelines (WCAG) 2.1 Levels A and AA. The scope covers the local status page at `/`, `/product-registration/`, and `/use-reporting/`, including the link to the comma-separated values (CSV) export. The scope is the web report and its controls. [WCAG 2.1 Recommendation](https://www.w3.org/TR/WCAG21/)
 
 The checks used the generated sample data on macOS 13.7.8, Intel Core i5 (2.3 GHz, x86-64), .NET 10.0.400, and Node 24.21.0. Axe-core 4.14.1 with jsdom reported no structural violations. The minimum static text contrast was 8.31:1. The Playwright 1.55.1 suite ran in Chromium 140.0.7339.186 on the same machine. After the fixes below, `npm run a11y` passed in full. The Safari 18.6 VoiceOver and keyboard checks passed on 2026-12-10, and a Playwright WebKit run is recorded in the [WebKit check](webkit-check.md).
 
-### Rerun the Checks
+### Rerun the checks
 
 ```sh
 npm ci
@@ -16,7 +16,7 @@ npm run a11y
 
 The browser suite renders the report, serves it on a temporary loopback port, and cleans up the server and browser profiles. It checks forward and reverse Tab order, visible focus and outline contrast, keyboard activation, skip link destination and next focus, table scrolling and exit, focus after browser Back and CSV activation, independent table scrolling at 320 Cascading Style Sheets (CSS) pixels, text spacing overrides, 200% Chromium page zoom, and axe-core rules including rendered text contrast. The [VoiceOver and keyboard checklist](voiceover-check.md) covers the screen reader, visible focus, reading order, history behavior, and a visual zoom and reflow check.
 
-## Remediation and Retest
+## Remediation and retest
 
 | Finding | Criterion | Change | Retest |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ Three checks in `scripts/a11y.mjs` were wrong, not the page, and were corrected 
 - **Layout and text spacing.** The check flagged any text box taller than its element, even when the text was visible. It now fails only for text clipped by the element's own overflow, text overlapping unrelated elements, or zero-size or overwide cells. The text spacing override runs as its own check so that a baseline failure is not reported as a spacing failure.
 - **Focus after browser Back (2.4.3).** The check waited for a load event and expected `:focus` on the previous link. Chromium restores the page from the back/forward cache without a load event, so Playwright timed out, and it clears `:focus` without that being a failure of WCAG, which does not require restoring it. The check now waits for the restored document, and then the existing next Tab step confirms that keyboard navigation resumes at the following link.
 
-## Success Criteria
+## Success criteria
 
 **Source review** means the report generator, stylesheet, and generated markup were inspected. **Browser pass** means the Playwright check passed in Chromium 140.0.7339.186. **Pass in Safari VoiceOver** refers to the lettered steps in the [VoiceOver checklist](voiceover-check.md). Open results remain part of the review before a conformance claim.
 
@@ -105,6 +105,6 @@ Three checks in `scripts/a11y.mjs` were wrong, not the page, and were corrected 
 | 4.1.2 Name, Role, Value | A | Yes | Native links have text names, the current route exposes `aria-current="page"`, and the focusable region has the name “Request results.” | Source review, axe structural rules, manual B and D | Pass in Safari VoiceOver (2026-12-10) |
 | 4.1.3 Status Messages | AA | No, by source review | The summary and row statuses are delivered in each full page navigation. There are no in-place updates or authored export notifications. | Source review, manual E confirms route and export behavior | Pass, N/A confirmed in Safari VoiceOver (2026-12-10) |
 
-## Record the Final Review
+## Record the final review
 
 Record the browser suite output, environment, and VoiceOver observations using the [results table](voiceover-check.md#record-results). For each mismatch, note the criterion, route, keystrokes, expected and observed behavior, fix, and retest. Update the open results after the corresponding check passes.

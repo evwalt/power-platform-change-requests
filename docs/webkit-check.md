@@ -1,8 +1,8 @@
-# WebKit Accessibility Check
+# WebKit accessibility check
 
 Run December 10, 2026, on macOS 13.7.8 with Playwright 1.55.1 and its WebKit build (reported as 26.0, `webkit_mac13_special-2140`). The check repeats the Chromium audit and the automatable parts of the [VoiceOver and keyboard checklist](voiceover-check.md) in WebKit. It does not replace the VoiceOver pass.
 
-## How to Run
+## How to run
 
 ```sh
 A11Y_BROWSER=webkit PLAYWRIGHT_BROWSERS_PATH=~/Library/Caches/ms-playwright node scripts/a11y.mjs <rendered-site-dir>
@@ -10,7 +10,7 @@ A11Y_BROWSER=webkit PLAYWRIGHT_BROWSERS_PATH=~/Library/Caches/ms-playwright node
 
 `A11Y_BROWSER` accepts `chromium` (the default) or `webkit`. In WebKit, the script maps Tab and Shift+Tab to Alt+Tab and Alt+Shift+Tab because macOS WebKit skips links on plain Tab. The WebKit summary marks the 200% page zoom check as skipped because Playwright has no profile-level page zoom setting for WebKit.
 
-## Results by Checklist Step
+## Results by checklist step
 
 | Step | Result | Evidence |
 | --- | --- | --- |
@@ -27,13 +27,13 @@ A11Y_BROWSER=webkit PLAYWRIGHT_BROWSERS_PATH=~/Library/Caches/ms-playwright node
 
 - axe-core 4.14.1 reported no WCAG 2.0 or 2.1 A and AA violations in WebKit, and the rendered text contrast check passed.
 
-## What WebKit Cannot Show
+## What WebKit cannot show
 
 - Actual VoiceOver speech, rotor contents, VO+C and VO+R header announcements, and the wording VoiceOver uses for current page, heading level, and link.
 - Step E announcements, such as any Safari download prompt or where VoiceOver focus lands after a download.
 - Safari itself. Playwright's WebKit is close to Safari but is not the shipping browser, and "Press Tab to highlight each item" behavior is only approximated by Alt+Tab.
 - Safari zoom to 200% and Chrome DevTools responsive mode, which the checklist names.
 
-## Accessibility Snapshot Notes
+## Accessibility snapshot notes
 
 The snapshots expose the totals as `term` and `definition` nodes with no list wrapper, so confirm in VoiceOver that each number is still read with its label (step B).

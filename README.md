@@ -24,7 +24,7 @@ The example request corrects duplicate totals after a monthly pesticide-use repo
 - **Release:** a release record captures what changed and how to roll it back, and several requests can link to one release.
 - **Reporting:** a SQL view rolls up tests and the current UAT signoff per request and feeds the local status page and its CSV export. The DAX measures run on that CSV once it is imported into Power BI Desktop.
 
-## Design Decisions
+## Design decisions
 
 - Approval authorizes an engineer to work. UAT records the program's decision about a specific test round. Release records what changed and how to roll it back. A failed review or rejection returns the request for rework.
 - Dataverse relationships keep test cases and signoffs with the request and allow several requests to link to a release. The SQLite view aggregates tests and joins the latest signoff for the current UAT round so that a superseded acceptance never appears as the current decision.
@@ -32,7 +32,7 @@ The example request corrects duplicate totals after a monthly pesticide-use repo
 - The service-level agreement (SLA) example uses elapsed UTC hours from submission to release. Policy assigns the priority and target, and SQL derives the due time and SLA category.
 - The status page has a skip link, heading and landmark structure, text statuses, table headers, visible focus styles, and a separately scrollable table. Program-specific browser titles identify the current view in tabs and history. The [Web Content Accessibility Guidelines (WCAG) 2.1 AA audit](docs/wcag-2.1-aa.md) records the criteria, remediation, and retest.
 
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
@@ -62,7 +62,7 @@ npm run a11y
 
 Use the [macOS VoiceOver and Keyboard Check](docs/voiceover-check.md) to verify announcements and behavior in Safari and to record the results.
 
-### Import Into a Power Apps Developer Environment
+### Import into a Power Apps developer environment
 
 1. Sign up for the Power Apps Developer Plan with a work or school account. Since November 15, 2026, signup alone no longer provisions a developer environment. Ask the tenant administrator for a managed developer environment with Dataverse and the required Power Apps premium use rights, or use a standard trial environment with Dataverse. [Create a developer environment](https://learn.microsoft.com/power-platform/developer/create-developer-environment), [Developer Plan and licensing](https://learn.microsoft.com/power-platform/developer/plan)
 2. Use the existing `dist/PowerPlatformChangeRequestTracker_unmanaged.zip`, or build it from this checkout.
@@ -113,7 +113,7 @@ Contrast: PASS (axe reported no WCAG violations; minimum text 7.74:1, focus outl
 - Deploy the Salesforce source to an org and run the Apex tests.
 - Run program staff UAT with the UAT script.
 
-## Repository Structure
+## Repository structure
 
 ```text
 power-platform/   Dataverse definitions, canvas app source, and Power Automate flow definitions
